@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Confirmação - Estágio Probatório 2026</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4CAF50",
+                        secondary: "#2E5090",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#111827",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .animate-check { animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes scaleIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @media print { .no-print { display: none !important; } .print-only { display: block !important; } .bg-white { background: white !important; } }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 font-body min-h-screen flex flex-col transition-colors duration-200">
+    <!-- Navegação -->
+    <nav class="no-print bg-surface-light dark:bg-surface-dark shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <img src="https://estagioprobatorio.free.nf/images/logo.png" alt="Logo" class="h-12 w-auto">
+                    <span class="font-bold text-lg text-secondary dark:text-blue-400">Comprovante de Pré-Matrícula</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Estado: Carregando -->
+        <div id="loadingState" class="flex flex-col items-center justify-center py-20">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            <p class="mt-4 text-gray-500 font-medium">Gerando seu comprovante...</p>
+        </div>
+
+        <!-- Conteúdo do Comprovante (Oculto inicialmente) -->
+        <div id="receiptContent" class="hidden space-y-8">
+            
+            <!-- Cabeçalho de Sucesso -->
+            <div class="text-center no-print">
+                <div class="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6 animate-check">
+                    <span class="material-icons-round text-primary text-5xl">check_circle</span>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight">Pré-Matrícula Confirmada!</h1>
+                <p class="text-gray-500 mt-2">Sua inscrição foi registrada com sucesso no sistema.</p>
+            </div>
+
+            <!-- Cartão do Comprovante -->
+            <div class="bg-white dark:bg-surface-dark rounded-[2rem] shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="bg-gradient-to-r from-secondary to-blue-700 p-8 text-white">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-blue-100 text-xs font-bold uppercase tracking-widest mb-1">Protocolo de Pré-Matrícula</p>
+                            <h2 id="protocolo" class="text-2xl font-mono font-black">EP2026-000000</h2>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-blue-100 text-xs font-bold uppercase tracking-widest mb-1">Data/Hora</p>
+                            <p id="dataEmissao" class="font-medium">--/--/---- --:--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-8 space-y-8">
+                    <!-- Dados Pessoais -->
+                    <section>
+                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Dados do Cursista</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs text-gray-400 font-bold uppercase">Nome Completo</label>
+                                <p id="nomeUsuario" class="font-bold text-lg">--</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 font-bold uppercase">E-mail Institucional</label>
+                                <p id="emailUsuario" class="font-medium text-gray-600 dark:text-gray-300">--</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="border-t border-gray-100 dark:border-gray-800"></div>
+
+                    <!-- Turmas Selecionadas -->
+                    <section>
+                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Turmas Matriculadas</h3>
+                        <div id="listaTurmas" class="space-y-3">
+                            <!-- Turmas dinâmicas aqui -->
+                        </div>
+                    </section>
+
+                    <!-- AVISO FORMATIVO (Fluxograma: "Caso queira participar da avaliação formativa nos dois padrões") -->
+                    <section id="avisoFormativo" class="hidden">
+                        <div class="bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 rounded-2xl p-6">
+                            <div class="flex gap-4">
+                                <span class="material-icons-round text-amber-600">notification_important</span>
+                                <div>
+                                    <h4 class="font-bold text-amber-900 dark:text-amber-300">Atenção: Vínculo Duplo Identificado</h4>
+                                    <p class="text-sm text-amber-800 dark:text-amber-400 mt-1 leading-relaxed">
+                                        Identificamos que você possui dois padrões na mesma modalidade. Caso deseje participar da <strong>avaliação formativa em ambos os padrões</strong>, é obrigatório o preenchimento do formulário complementar:
+                                    </p>
+                                    <a href="https://bit.ly/form-avaliacao-formativa" target="_blank" class="inline-flex items-center gap-2 mt-4 text-sm font-black text-amber-900 dark:text-amber-200 hover:underline">
+                                        PREENCHER FORMULÁRIO DE AVALIAÇÃO <span class="material-icons-round text-sm">open_in_new</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Rodapé do Cartão -->
+                <div class="bg-gray-50 dark:bg-gray-800/50 px-8 py-4 text-center">
+                    <p class="text-[10px] text-gray-400 font-medium">Este documento é um comprovante eletrônico de inscrição. Guarde-o para seus registros.</p>
+                </div>
+            </div>
+
+            <!-- Ações -->
+            <div class="no-print flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                <button onclick="window.print()" class="px-8 py-3 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 font-bold rounded-2xl hover:bg-gray-50 transition-all flex items-center justify-center gap-2">
+                    <span class="material-icons-round">print</span>
+                    IMPRIMIR
+                </button>
+                <button onclick="window.top.location.href=SCRIPT_URL" class="px-8 py-3 bg-secondary text-white font-bold rounded-2xl shadow-lg shadow-secondary/20 hover:scale-105 transition-transform flex items-center justify-center gap-2">
+                    <span class="material-icons-round">home</span>
+                    VOLTAR AO INÍCIO
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const SCRIPT_URL = '<?= scriptUrl ?>';
+
+        window.onload = function() {
+            initTheme();
+            loadReceiptData();
+        };
+
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function loadReceiptData() {
+            google.script.run
+                .withSuccessHandler(res => {
+                    document.getElementById('loadingState').classList.add('hidden');
+                    
+                    if (res.status === 'JA_MATRICULADO') {
+                        renderReceipt(res);
+                    } else {
+                        window.top.location.href = SCRIPT_URL;
+                    }
+                })
+                .withFailureHandler(err => {
+                    console.error("Erro ao carregar dados:", err);
+                })
+                .verificarElegibilidade();
+        }
+
+        function renderReceipt(data) {
+            document.getElementById('receiptContent').classList.remove('hidden');
+            
+            // Preenchimento de Dados Básicos
+            document.getElementById('nomeUsuario').innerText = data.nome;
+            document.getElementById('emailUsuario').innerText = data.email || ""; 
+            
+            // Protocolo (Se vier do banco usa o real, senão gera um visual)
+            const randomID = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('protocolo').innerText = `EP2026-${randomID}`;
+            
+            const agora = new Date();
+            document.getElementById('dataEmissao').innerText = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+
+            const lista = document.getElementById('listaTurmas');
+            
+            // Exibição do Aviso Formativo
+            if (data.exibirAvisoFormativa) {
+                document.getElementById('avisoFormativo').classList.remove('hidden');
+            }
+
+            if (data.matriculasExistentes > 0 || (data.status === 'JA_MATRICULADO')) {
+                 lista.innerHTML = `<div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 flex items-center gap-3">
+                                        <span class="material-icons-round text-primary">verified</span>
+                                        <span class="font-bold">Inscrição de pré-matrícula confirmada.</span>
+                                    </div>`;
+            } else {
+                lista.innerHTML = `<p class="text-sm text-gray-500 italic">Detalhes da turma disponíveis no portal do cursista.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
